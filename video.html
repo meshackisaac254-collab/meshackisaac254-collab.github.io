@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Videos — The Winners</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .container { max-width: 900px; margin: 28px auto; padding: 0 16px; }
+        .video-wrap { background: #fafafa; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+        .contact { margin-top: 20px; }
+        .form-row { display:flex; gap:12px; }
+        .form-row .field { flex:1; }
+        label { display:block; font-weight:600; margin-bottom:6px; }
+        input, textarea { width:100%; padding:8px 10px; border:1px solid #ccc; border-radius:4px; }
+        button { background:#1e88e5; color:#fff; border:none; padding:10px 14px; border-radius:6px; cursor:pointer; }
+        .muted { color:#666; font-size:0.95rem; }
+        .notice { margin-top:12px; padding:10px; border-radius:6px; }
+        .notice.success { background:#e6f4ea; color:#1a7f36; }
+        .notice.error { background:#fdecea; color:#9f2b1e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Watch: Career Insights</h1>
+            <p class="muted">Short videos and tips to help with job hunting and career growth.</p>
+        </header>
+
+        <section class="video-wrap">
+            <video id="mainVideo" controls width="100%" poster="images/video-poster.jpg">
+                <source src="job video.mp4" type=https://www.youtube.com/shorts/49TmEEqFAFw>
+                Your browser does not support HTML5 video. You can <a href="job video.mp4">download the video</a> instead.
+            </video>
+            <p class="muted">If the video doesn't play, make sure the file <code>job video.mp4</code> exists in the site folder, or replace the <code>src</code> with a valid URL.</p>
+        </section>
+
+        <section class="contact">
+            <h2>Contact the site owners</h2>
+            <p class="muted">Use the form below to send a message. We'll reply as soon as possible. If the form cannot send, you can email us directly at <a href="mailto:contact@yourdomain.com">contact@yourdomain.com</a>.</p>
+
+            <form id="contactForm">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="name">Name</label>
+                        <input id="name" name="name" type="text" placeholder="Your name" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" placeholder="you@example.com" required>
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <label for="subject">Subject</label>
+                    <input id="subject" name="subject" type="text" placeholder="Subject" required>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="6" placeholder="Write your message here" required></textarea>
+                </div>
+
+                <div style="margin-top:12px; display:flex; gap:12px; align-items:center;">
+                    <button type="submit">Send Message</button>
+                    <div id="formNotice" aria-live="polite"></div>
+                </div>
+            </form>
+        </section>
+
+        <footer style="margin-top:28px; color:#666; font-size:0.95rem;">
+            <p>&copy; 2025 The Winners. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        (function(){
+            var form = document.getElementById('contactForm');
+            var notice = document.getElementById('formNotice');
+
+            function show(msg, type) {
+                notice.innerHTML = '';
+                var div = document.createElement('div');
+                div.className = 'notice ' + (type === 'error' ? 'error' : 'success');
+                div.textContent = msg;
+                notice.appendChild(div);
+            }
+
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                var name = document.getElementById('name').value.trim();
+                var email = document.getElementById('email').value.trim();
+                var subject = document.getElementById('subject').value.trim();
+                var message = document.getElementById('message').value.trim();
+
+                if (!name || !email || !subject || !message) {
+                    show('Please complete all fields.', 'error');
+                    return;
+                }
+
+                var emailRecipient = 'contact@yourdomain.com';
+                var mailtoSubject = encodeURIComponent(subject + ' — from ' + name);
+                var mailtoBody = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
+                var mailto = 'mailto:' + emailRecipient + '?subject=' + mailtoSubject + '&body=' + mailtoBody;
+
+                // Try to open default mail client
+                try {
+                    window.location.href = mailto;
+                    show('Your email client should open. If it does not, please email ' + emailRecipient + ' directly.', 'success');
+                    form.reset();
+                } catch (err) {
+                    show('Unable to open your email client. Please send your message to ' + emailRecipient + '.', 'error');
+                }
+            });
+        })();
+    </script>
+    
+</html> 

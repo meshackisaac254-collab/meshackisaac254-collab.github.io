@@ -1,0 +1,100 @@
+
+body {font-weight:red}
+
+h1 {
+    text-decoration:lightseagreen;
+}
+
+.navigate {
+    text-emphasis: none;
+    justify-content: end;
+    text-justify: auto;
+    display: flex;
+}
+
+.navigate a {
+    text-decoration: none;
+}
+body {
+   background-color: aquamarine;
+
+}
+body {
+    text-align: center;
+    color-scheme: initial;
+    background-image: url(img/);
+}
+dashboard {
+    background-color: aquamarine;
+    padding: 20px;
+
+}
+login-form {
+    background-color: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 5px rgba(1, 2, 2, 0.25);
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+}
+form-box {
+    background-color: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 5px rgba(1, 2, 2, 0.25);
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+}
+input[type="text"], input[type="password"], input[type="email"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+button {
+    background-color: #4CAF50;
+    color: lightblue;
+}
+button:hover {
+    background-color: #45a049;
+}
+dashborad {
+    background-color: aquamarine;
+    padding: 20px;
+    text-align: center;
+    display: flex;
+
+
+}
+video {
+    background-color: aquamarine;
+    padding: 20px;
+    text-align: center;
+}
+form-box {
+    background-color: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 5px rgba(1, 2, 2, 0.25);
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+}
+input[type="text"], input[type="password"], input[type="]email"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+button {
+    background-color: #4CAF50;
+    color: white;
+}
+button:hover {
+    background-color: #45a049;
+}
+    
