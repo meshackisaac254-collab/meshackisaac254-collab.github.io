@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Welcome — Job Portal</title>
+	<style>
+		:root{--bg:#f7f9fc;--card:#fff;--accent:#2563eb;--muted:#6b7280;font-family:Inter,system-ui,Arial,Helvetica,sans-serif}
+		body{margin:0;background:var(--bg);color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+		.container{max-width:920px;width:100%;background:var(--card);border-radius:12px;box-shadow:0 6px 24px rgba(15,23,42,0.08);overflow:hidden}
+		.header{padding:28px;border-bottom:1px solid #eef2f7}
+		.header h1{margin:0;font-size:1.25rem}
+		.main{display:flex;gap:20px;padding:20px;flex-wrap:wrap}
+		.lead{flex:1 1 300px;color:var(--muted);line-height:1.4}
+		.form{flex:1 1 300px;background:#fbfdff;border-radius:8px;padding:16px;border:1px solid #eef2f7}
+		label{display:block;margin-top:10px;color:#0b1220}
+		input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef6;margin-top:6px;background:#fff}
+		.row{display:flex;gap:8px;margin-top:14px;align-items:center}
+		button.btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+		a.link{color:var(--accent);text-decoration:none;margin-left:8px}
+		.note{font-size:0.9rem;color:var(--muted);margin-top:10px}
+		#message{margin-top:12px;font-size:0.95rem;display:none}
+		.footer{padding:12px;border-top:1px solid #eef2f7;background:#fbfcff;text-align:right}
+		@media(max-width:720px){ .main{flex-direction:column} .footer{text-align:center} }
+	</style>
+</head>
+<body>
+	<div class="container" role="main" aria-labelledby="welcomeTitle">
+		<header class="header">
+			<h1 id="welcomeTitle">Welcome to the Job Portal</h1>
+			<p class="note">Find jobs, manage applications, and view resources to help your career.</p>
+		</header>
+
+		<div class="main">
+			<div class="lead" aria-hidden="false">
+				<h2 style="margin:0 0 8px;font-size:1rem">Get started</h2>
+				<p class="note">Enter your name and email to personalize recommendations. Your information is saved locally for this demo only.</p>
+
+				<ul class="note" style="padding-left:18px;margin-top:12px">
+					<li>Browse curated job listings</li>
+					<li>Save jobs and apply quickly</li>
+					<li>Track your applications on the dashboard</li>
+				</ul>
+			</div>
+
+			<form id="welcomeForm" class="form" novalidate>
+				<label for="name">Full name</label>
+				<input id="name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required>
+
+				<label for="email">Email</label>
+				<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+				<div class="row">
+					<button type="submit" class="btn" id="submitBtn">Submit</button>
+					<a id="dashboardLink" class="link" href="index.html" aria-disabled="true" tabindex="-1">Go to Dashboard</a>
+				</div>
+
+				<div id="message" role="status" aria-live="polite"></div>
+				<p class="note">This demo stores data in your browser only. No server communication occurs.</p>
+			</form>
+		</div>
+
+		<div class="footer">
+			<span style="color:var(--muted)">Need help? </span><a href="help.html" class="link">Contact support</a>
+		</div>
+	</div>
+
+	<script>
+		(function(){
+			const form = document.getElementById('welcomeForm');
+			const nameInput = document.getElementById('name');
+			const emailInput = document.getElementById('email');
+			const message = document.getElementById('message');
+			const dashboardLink = document.getElementById('dashboardLink');
+			const storageKey = 'jobportal:user';
+
+			function enableDashboard(enable){
+				if(enable){
+					dashboardLink.removeAttribute('aria-disabled');
+					dashboardLink.removeAttribute('tabindex');
+					dashboardLink.style.pointerEvents = 'auto';
+				} else {
+					dashboardLink.setAttribute('aria-disabled','true');
+					dashboardLink.setAttribute('tabindex','-1');
+					dashboardLink.style.pointerEvents = 'none';
+				}
+			}
+
+			// Prefill if data exists
+			const saved = localStorage.getItem(storageKey);
+			if(saved){
+				try{
+					const user = JSON.parse(saved);
+					if(user.name) nameInput.value = user.name;
+					if(user.email) emailInput.value = user.email;
+					enableDashboard(true);
+				}catch(e){}
+			} else {
+				enableDashboard(false);
+			}
+
+			form.addEventListener('submit', function(ev){
+				ev.preventDefault();
+				message.style.display = 'none';
+
+				const name = nameInput.value.trim();
+				const email = emailInput.value.trim();
+
+				if(!name){
+					message.textContent = 'Please enter your full name.';
+					message.style.color = 'crimson';
+					message.style.display = '';
+					nameInput.focus();
+					return;
+				}
+				const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+				if(!emailPattern.test(email)){
+					message.textContent = 'Please enter a valid email address.';
+					message.style.color = 'crimson';
+					message.style.display = '';
+					emailInput.focus();
+					return;
+				}
+
+				localStorage.setItem(storageKey, JSON.stringify({ name, email, savedAt: Date.now() }));
+				message.textContent = 'Thanks — your information has been saved. You can now open the dashboard.';
+				message.style.color = 'green';
+				message.style.display = '';
+				enableDashboard(true);
+			});
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Logout — Job Portal</title>
+	<link rel="stylesheet" href="assets/styles.css" />
+	<style>
+		.container{max-width:720px;margin:64px auto;padding:22px;background:#fff;border-radius:10px;border:1px solid #eef2f7}
+		.header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+		.buttons{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+		.btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+		.btn.ghost{background:transparent;color:var(--muted);border:1px solid #eef2f7}
+		.btn.danger{background:#ef4444}
+		.small{color:var(--muted);font-size:0.95rem;margin-top:8px}
+		.status{margin-top:12px;font-weight:600}
+	</style>
+</head>
+<body>
+    <a rel="pagewelcome.html" href="pagewelocome.html">Logout</a>
+	<main class="container" role="main" aria-labelledby="logoutTitle">
+		<div class="header">
+			<h1 id="logoutTitle" style="margin:0">Log out</h1>
+			<nav aria-label="breadcrumbs"><a href="index.html">Dashboard</a> · <a href="pagewelocome.html">Home</a></nav>
+		</div>
+
+		<p class="small">You are about to sign out of this demo. Signing out will remove locally stored profile and settings (it won't affect any server because this demo stores data only in your browser).</p>
+
+		<div class="buttons" role="group" aria-label="logout actions">
+			<button id="btnLogout" class="btn">Log out</button>
+			<button id="btnClearLogout" class="btn danger">Clear local data &amp; Log out</button>
+			<button id="btnCancel" class="btn ghost">Cancel</button>
+		</div>
+
+		<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+	</main>
+
+	<script>
+		(function(){
+			const keys = [
+				'jobportal:user',
+				'jobportal:profile',
+				'jobportal:settings',
+				'jobportal:messages',
+				'jobportal:web:feedback',
+				'jobportal:info'
+			];
+			const btnLogout = document.getElementById('btnLogout');
+			const btnClear = document.getElementById('btnClearLogout');
+			const btnCancel = document.getElementById('btnCancel');
+			const status = document.getElementById('status');
+
+			function setStatus(msg, color='black'){
+				status.textContent = msg;
+				status.style.color = color;
+				status.hidden = false;
+			}
+
+			function disableAll(){
+				[btnLogout, btnClear, btnCancel].forEach(b=> b.disabled = true);
+			}
+
+			function logout(clearAll){
+				if(!confirm(clearAll ? 'Clear all local data and log out?' : 'Are you sure you want to log out?')) return;
+				disableAll();
+				if(clearAll){
+					localStorage.clear();
+				} else {
+					keys.forEach(k => localStorage.removeItem(k));
+				}
+				setStatus('You have been signed out. Redirecting...', 'green');
+				// small delay for UX, then redirect to welcome page
+				setTimeout(()=> location.href = 'pagewelocome.html', 900);
+			}
+
+			btnLogout.addEventListener('click', ()=> logout(false));
+			btnClear.addEventListener('click', ()=> logout(true));
+			btnCancel.addEventListener('click', ()=> { location.href = 'index.html'; });
+		})();
+	</script>
+</body>
+</html>

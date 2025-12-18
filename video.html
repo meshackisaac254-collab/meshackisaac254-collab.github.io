@@ -1,118 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Videos — The Winners</title>
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        .container { max-width: 900px; margin: 28px auto; padding: 0 16px; }
-        .video-wrap { background: #fafafa; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-        .contact { margin-top: 20px; }
-        .form-row { display:flex; gap:12px; }
-        .form-row .field { flex:1; }
-        label { display:block; font-weight:600; margin-bottom:6px; }
-        input, textarea { width:100%; padding:8px 10px; border:1px solid #ccc; border-radius:4px; }
-        button { background:#1e88e5; color:#fff; border:none; padding:10px 14px; border-radius:6px; cursor:pointer; }
-        .muted { color:#666; font-size:0.95rem; }
-        .notice { margin-top:12px; padding:10px; border-radius:6px; }
-        .notice.success { background:#e6f4ea; color:#1a7f36; }
-        .notice.error { background:#fdecea; color:#9f2b1e; }
-    </style>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Video — Job Portal</title>
+	<style>
+		:root{--bg:#f5f7fb;--card:#fff;--accent:#2563eb;--muted:#6b7280;font-family:Inter,system-ui,Arial,Helvetica,sans-serif}
+		body{margin:0;background:var(--bg);color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+		.container{max-width:980px;width:100%;background:var(--card);border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,0.06);overflow:hidden}
+		header{padding:18px 20px;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center}
+		h1{margin:0;font-size:1.1rem}
+		.player-wrap{padding:20px;display:grid;grid-template-columns:1fr 320px;gap:18px}
+		.video-box{background:#0b1220;border-radius:8px;padding:8px}
+		video, iframe{width:100%;height:100%;border-radius:6px;display:block;max-height:480px}
+		.sidebar{background:#fbfdff;border-radius:8px;padding:12px;border:1px solid #eef2f7}
+		button, a.btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;font-weight:600}
+		.controls{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+		.transcript{margin-top:12px;max-height:200px;overflow:auto;padding:8px;border-radius:6px;background:#fff;border:1px solid #f1f5f9;font-size:0.95rem;color:#0f172a}
+		.note{font-size:0.85rem;color:var(--muted);margin-top:8px}
+		.footer{padding:12px 18px;border-top:1px solid #eef2f7;text-align:right;background:#fbfcff}
+		@media(max-width:880px){ .player-wrap{grid-template-columns:1fr} .sidebar{order:2} }
+	</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Watch: Career Insights</h1>
-            <p class="muted">Short videos and tips to help with job hunting and career growth.</p>
-        </header>
+	<div class="container" role="main" aria-labelledby="vidTitle">
+		<header>
+			<h1 id="vidTitle">Intro: Using the Job Portal</h1>
+			<nav aria-label="page links">
+				<a class="btn" href="pagewelocome.html">Back to Welcome</a>
+			</nav>
+		</header>
 
-        <section class="video-wrap">
-            <video id="mainVideo" controls width="100%" poster="images/video-poster.jpg">
-                <source src="job video.mp4" type=https://www.youtube.com/shorts/49TmEEqFAFw>
-                Your browser does not support HTML5 video. You can <a href="job video.mp4">download the video</a> instead.
-            </video>
-            <p class="muted">If the video doesn't play, make sure the file <code>job video.mp4</code> exists in the site folder, or replace the <code>src</code> with a valid URL.</p>
-        </section>
+		<div class="player-wrap">
+			<div class="video-box" aria-live="polite">
+				<!-- Primary: local video file. Replace src with your file path. -->
+				<video id="player" controls preload="metadata" crossorigin="anonymous">
+					<source src="assets/sample-video.mp4" type="video/mp4">
+					<!-- Captions track (WebVTT) -->
+					<track id="captionsTrack" kind="subtitles" srclang="en" label="English" src="assets/captions.vtt" default>
+					Your browser does not support the HTML5 Video element. You can watch on YouTube below.
+				</video>
 
-        <section class="contact">
-            <h2>Contact the site owners</h2>
-            <p class="muted">Use the form below to send a message. We'll reply as soon as possible. If the form cannot send, you can email us directly at <a href="mailto:contact@yourdomain.com">contact@yourdomain.com</a>.</p>
+				<!-- Fallback iframe (YouTube) -->
+				<div id="iframeFallback" style="display:none;margin-top:10px;">
+					<iframe id="yt" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+				</div>
+			</div>
 
-            <form id="contactForm">
-                <div class="form-row">
-                    <div class="field">
-                        <label for="name">Name</label>
-                        <input id="name" name="name" type="text" placeholder="Your name" required>
-                    </div>
-                    <div class="field">
-                        <label for="email">Email</label>
-                        <input id="email" name="email" type="email" placeholder="you@example.com" required>
-                    </div>
-                </div>
+			<aside class="sidebar" aria-labelledby="sidebarTitle">
+				<h2 id="sidebarTitle" style="margin:0;font-size:1rem">Video controls</h2>
 
-                <div style="margin-top:12px;">
-                    <label for="subject">Subject</label>
-                    <input id="subject" name="subject" type="text" placeholder="Subject" required>
-                </div>
+				<div class="controls" role="group" aria-label="video actions">
+					<button id="toggleCaptions" type="button">Toggle Captions</button>
+					<button id="playPause" type="button">Play / Pause</button>
+					<button id="skip10" type="button">+10s</button>
+					<a id="downloadBtn" class="btn" href="assets/sample-video.mp4" download>Download</a>
+				</div>
 
-                <div style="margin-top:12px;">
-                    <label for="message">Message</label>
-                    <textarea id="message" name="message" rows="6" placeholder="Write your message here" required></textarea>
-                </div>
+				<p class="note">If the local video fails to load, the YouTube fallback will appear automatically.</p>
 
-                <div style="margin-top:12px; display:flex; gap:12px; align-items:center;">
-                    <button type="submit">Send Message</button>
-                    <div id="formNotice" aria-live="polite"></div>
-                </div>
-            </form>
-        </section>
+				<div style="margin-top:12px">
+					<button id="showTranscript" type="button" style="background:#111827">Show Transcript</button>
+					<div id="transcript" class="transcript" hidden aria-live="polite"></div>
+				</div>
+			</aside>
+		</div>
 
-        <footer style="margin-top:28px; color:#666; font-size:0.95rem;">
-            <p>&copy; 2025 The Winners. All rights reserved.</p>
-        </footer>
-    </div>
+		<div class="footer">
+			<a href="index.html" style="color:var(--muted);text-decoration:none;margin-right:12px">Go to Dashboard</a>
+			<span style="color:var(--muted)">All rights reserved.</span>
+		</div>
+	</div>
 
-    <script>
-        (function(){
-            var form = document.getElementById('contactForm');
-            var notice = document.getElementById('formNotice');
+	<script>
+		(function(){
+			const player = document.getElementById('player');
+			const captionsTrack = document.getElementById('captionsTrack');
+			const toggleCaptionsBtn = document.getElementById('toggleCaptions');
+			const playPauseBtn = document.getElementById('playPause');
+			const skipBtn = document.getElementById('skip10');
+			const fallback = document.getElementById('iframeFallback');
+			const downloadBtn = document.getElementById('downloadBtn');
+			const showTranscriptBtn = document.getElementById('showTranscript');
+			const transcriptEl = document.getElementById('transcript');
 
-            function show(msg, type) {
-                notice.innerHTML = '';
-                var div = document.createElement('div');
-                div.className = 'notice ' + (type === 'error' ? 'error' : 'success');
-                div.textContent = msg;
-                notice.appendChild(div);
-            }
+			// Play / Pause
+			playPauseBtn.addEventListener('click', ()=> {
+				if (player.paused) player.play(); else player.pause();
+			});
 
-            form.addEventListener('submit', function(e){
-                e.preventDefault();
-                var name = document.getElementById('name').value.trim();
-                var email = document.getElementById('email').value.trim();
-                var subject = document.getElementById('subject').value.trim();
-                var message = document.getElementById('message').value.trim();
+			// Skip +10 seconds
+			skipBtn.addEventListener('click', ()=> { player.currentTime = Math.min(player.duration || 0, player.currentTime + 10); });
 
-                if (!name || !email || !subject || !message) {
-                    show('Please complete all fields.', 'error');
-                    return;
-                }
+			// Toggle captions: use textTracks API
+			function setCaptions(enabled){
+				const tracks = player.textTracks;
+				for (let i=0;i<tracks.length;i++){ tracks[i].mode = enabled ? 'showing' : 'disabled'; }
+				toggleCaptionsBtn.textContent = enabled ? 'Hide Captions' : 'Show Captions';
+			}
+			// initial state based on default track presence
+			player.addEventListener('loadedmetadata', ()=> {
+				let hadShowing=false;
+				for (let t of player.textTracks){ if (t.mode==='showing') hadShowing=true; }
+				setCaptions(hadShowing);
+			});
+			toggleCaptionsBtn.addEventListener('click', ()=> {
+				const anyShowing = Array.from(player.textTracks).some(t=> t.mode==='showing');
+				setCaptions(!anyShowing);
+			});
 
-                var emailRecipient = 'contact@yourdomain.com';
-                var mailtoSubject = encodeURIComponent(subject + ' — from ' + name);
-                var mailtoBody = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
-                var mailto = 'mailto:' + emailRecipient + '?subject=' + mailtoSubject + '&body=' + mailtoBody;
+			// Attempt to detect if primary source fails -> show fallback
+			player.addEventListener('error', (e)=>{
+				console.warn('Video failed to load, showing fallback iframe', e);
+				player.style.display = 'none';
+				fallback.style.display = 'block';
+				// disable download link if source missing
+				downloadBtn.setAttribute('aria-disabled','true');
+				downloadBtn.style.pointerEvents = 'none';
+			});
 
-                // Try to open default mail client
-                try {
-                    window.location.href = mailto;
-                    show('Your email client should open. If it does not, please email ' + emailRecipient + ' directly.', 'success');
-                    form.reset();
-                } catch (err) {
-                    show('Unable to open your email client. Please send your message to ' + emailRecipient + '.', 'error');
-                }
-            });
-        })();
-    </script>
-    
-</html> 
+			// Build transcript from cues when track is ready
+			function buildTranscript(){
+				transcriptEl.innerHTML = '';
+				const tracks = player.textTracks;
+				if (!tracks || tracks.length === 0){
+					transcriptEl.textContent = 'No transcript available.';
+					return;
+				}
+				// pick first track with cues
+				let found=false;
+				for (let i=0;i<tracks.length;i++){
+					const t = tracks[i];
+					// ensure cues are loaded (may be null until track is loaded)
+					if (!t.cues || t.cues.length===0) continue;
+					found=true;
+					for (let j=0;j<t.cues.length;j++){
+						const cue = t.cues[j];
+						const time = new Date(cue.startTime * 1000).toISOString().substr(11,8);
+						const p = document.createElement('p');
+						p.style.margin='6px 0';
+						p.style.cursor='pointer';
+						p.textContent = time + ' — ' + cue.text;
+						// click to seek
+						p.addEventListener('click', ()=> { player.currentTime = cue.startTime; player.play(); });
+						transcriptEl.appendChild(p);
+					}
+					break;
+				}
+				if (!found) transcriptEl.textContent = 'Transcript is being loaded or not available for this file.';
+			}
+
+			// When track cues change/loaded
+			player.textTracks && player.textTracks.addEventListener && player.textTracks.addEventListener('change', buildTranscript);
+			// Fallback: wait a bit after loadedmetadata
+			player.addEventListener('loadedmetadata', ()=> setTimeout(buildTranscript, 250));
+
+			// Toggle transcript visibility
+			showTranscriptBtn.addEventListener('click', ()=> {
+				const hidden = transcriptEl.hidden;
+				transcriptEl.hidden = !hidden;
+				showTranscriptBtn.textContent = hidden ? 'Hide Transcript' : 'Show Transcript';
+			});
+
+			// If user clicks download without a valid file, avoid broken download
+			downloadBtn.addEventListener('click', (ev)=>{
+				const href = downloadBtn.getAttribute('href');
+				if (!href || href.trim()==='') { ev.preventDefault(); alert('No downloadable file available.'); }
+			});
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Welcome — Job Portal</title>
+	<link rel="stylesheet" href="assets/styles.css" />
+	<style>
+		.container{max-width:960px;margin:36px auto;padding:20px}
+		.hero{background:#fff;padding:18px;border-radius:10px;border:1px solid #eef2f7;display:flex;justify-content:space-between;gap:16px;align-items:center}
+		.hero .lead{max-width:60%;color:var(--muted)}
+		.form{min-width:280px;background:#fbfdff;padding:12px;border-radius:8px;border:1px solid #eef2f7}
+		.form input{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef6;margin-top:8px}
+		.row{display:flex;gap:8px;margin-top:12px;align-items:center}
+		.btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+		.link{color:var(--accent);text-decoration:none;margin-left:8px}
+		.note{font-size:0.9rem;color:var(--muted);margin-top:8px}
+	</style>
+</head>
+<body>
+	<main class="container" role="main" aria-labelledby="welcomeTitle">
+		<section class="hero" aria-labelledby="welcomeTitle">
+			<div>
+				<h1 id="welcomeTitle" style="margin:0">Welcome to the Job Portal</h1>
+				<p class="lead">Browse job listings, save opportunities, and track applications from your dashboard. Get started by adding your name and email.</p>
+				<p class="note">Quick links: 
+					<a href="explore.html" class="link">Explore Jobs</a> ·
+					<a href="video.html" class="link">Video</a> ·
+					<a href="web.html" class="link">Web</a>
+				</p>
+			</div>
+
+			<form id="welcomeForm" class="form" novalidate>
+				<label for="name">Full name</label>
+				<input id="name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required>
+
+				<label for="email" style="margin-top:10px;display:block">Email</label>
+				<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+				<div class="row">
+					<button type="submit" class="btn">Submit</button>
+					<a id="dashboardLink" class="link" href="dashboard.html" aria-disabled="true" tabindex="-1">Go to Dashboard</a>
+				</div>
+
+				<div id="message" class="note" role="status" aria-live="polite" hidden></div>
+			</form>
+		</section>
+	</main>
+
+	<script>
+		(function(){
+			const storageKey = 'jobportal:user';
+			const form = document.getElementById('welcomeForm');
+			const nameInput = document.getElementById('name');
+			const emailInput = document.getElementById('email');
+			const msg = document.getElementById('message');
+			const dashboardLink = document.getElementById('dashboardLink');
+
+			function enableDashboard(enable){
+				if(enable){
+					dashboardLink.removeAttribute('aria-disabled');
+					dashboardLink.removeAttribute('tabindex');
+					dashboardLink.style.pointerEvents = '';
+				} else {
+					dashboardLink.setAttribute('aria-disabled','true');
+					dashboardLink.setAttribute('tabindex','-1');
+					dashboardLink.style.pointerEvents = 'none';
+				}
+			}
+
+			// Prefill if saved
+			const saved = localStorage.getItem(storageKey);
+			if(saved){
+				try{
+					const u = JSON.parse(saved);
+					if(u.name) nameInput.value = u.name;
+					if(u.email) emailInput.value = u.email;
+					enableDashboard(true);
+				}catch(e){ enableDashboard(false); }
+			} else enableDashboard(false);
+
+			form.addEventListener('submit', (ev)=>{
+				ev.preventDefault();
+				msg.hidden = true;
+				const name = nameInput.value.trim();
+				const email = emailInput.value.trim();
+				if(!name){ msg.textContent = 'Please enter your full name.'; msg.style.color = 'crimson'; msg.hidden = false; nameInput.focus(); return; }
+				const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+				if(!emailPattern.test(email)){ msg.textContent = 'Please enter a valid email address.'; msg.style.color = 'crimson'; msg.hidden = false; emailInput.focus(); return; }
+				localStorage.setItem(storageKey, JSON.stringify({ name, email, savedAt: Date.now() }));
+				msg.textContent = 'Saved — you can now open the dashboard.'; msg.style.color = 'green'; msg.hidden = false;
+				enableDashboard(true);
+			});
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>App — Job Portal</title>
+	<link rel="stylesheet" href="assets/styles.css" />
+	<style>
+		.container{max-width:980px;margin:28px auto;padding:18px}
+		.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+		.grid{display:flex;gap:12px;flex-wrap:wrap}
+		.card{background:#fff;padding:14px;border-radius:8px;border:1px solid #eef2f7;min-width:220px;flex:1}
+		.btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+		.small{font-size:0.9rem;color:#6b7280}
+	</style>
+</head>
+<body>
+	<main class="container" role="main" aria-labelledby="appTitle">
+		<header class="header">
+			<h1 id="appTitle">Application Dashboard</h1>
+			<nav aria-label="primary">
+				<a class="small" href="pagewelocome.html" style="margin-right:12px">Welcome</a>
+				<a class="small" href="index.html" style="margin-right:12px">Dashboard</a>
+				<a class="small" href="video.html" style="margin-right:12px">Video</a>
+				<a class="small" href="web.html" style="margin-right:12px">Web</a>
+				<a class="small" href="settings.html">Settings</a>
+			</nav>
+		</header>
+
+		<section class="grid" aria-label="quick actions">
+			<div class="card">
+				<h3 style="margin:0 0 8px">Quick actions</h3>
+				<p class="small">Use built-in helpers for demo tasks.</p>
+				<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+					<button id="btnToast" class="btn">Show Toast</button>
+					<button id="btnDownload" class="btn" style="background:#10b981">Download Data</button>
+					<button id="btnRedraw" class="btn" style="background:#f59e0b">Redraw Chart</button>
+				</div>
+			</div>
+
+			<div class="card">
+				<h3 style="margin:0 0 8px">User</h3>
+				<p id="userInfo" class="small">No user data</p>
+				<div style="margin-top:12px">
+					<a class="btn" href="profile.html">Edit Profile</a>
+				</div>
+			</div>
+
+			<div class="card">
+				<h3 style="margin:0 0 8px">Utilities</h3>
+				<p class="small">Export or reset local demo data.</p>
+				<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+					<button id="btnExport" class="btn" style="background:#8b5cf6">Export Profile</button>
+					<button id="btnClear" class="btn" style="background:#ef4444">Clear Local Data</button>
+				</div>
+			</div>
+		</section>
+
+		<section style="margin-top:18px">
+			<h2 style="margin:0 0 8px">Notes</h2>
+			<p class="small">This page uses the shared helpers (appHelpers) and demo data. Actions operate on localStorage only and are safe for the local demo environment.</p>
+		</section>
+	</main>
+
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script src="assets/app.js"></script>
+	<script>
+		// Minimal wiring to appHelpers and sample data
+		(function(){
+			const btnToast = document.getElementById('btnToast');
+			const btnDownload = document.getElementById('btnDownload');
+			const btnRedraw = document.getElementById('btnRedraw');
+			const btnExport = document.getElementById('btnExport');
+			const btnClear = document.getElementById('btnClear');
+			const userInfo = document.getElementById('userInfo');
+
+			function refreshUser(){
+				const raw = localStorage.getItem('jobportal:user');
+				if(raw){
+					try{
+						const u = JSON.parse(raw);
+						userInfo.textContent = (u.name ? u.name : 'Unnamed user') + (u.email ? ' — ' + u.email : '');
+					}catch(e){ userInfo.textContent = 'Invalid user data'; }
+				} else userInfo.textContent = 'No user data';
+			}
+
+			btnToast.addEventListener('click', ()=> window.appHelpers && window.appHelpers.showToast('Hello from app page!'));
+			btnDownload.addEventListener('click', ()=> window.appHelpers && window.appHelpers.downloadJSON(window._sampleData || { }));
+			btnRedraw.addEventListener('click', ()=> {
+				// small mutation and re-render
+				if(window._sampleData) {
+					window._sampleData.weekly.values = window._sampleData.weekly.values.map(v => v + Math.round((Math.random()-0.5)*40));
+					// attempt to render chart on dashboard canvas if present
+					const canvas = document.querySelector('#trafficChart');
+					if(canvas && canvas._chartInstance && canvas._chartInstance.update) canvas._chartInstance.update();
+					window.appHelpers && window.appHelpers.showToast('Chart redrawn (demo)');
+				}
+			});
+			btnExport.addEventListener('click', ()=>{
+				const raw = localStorage.getItem('jobportal:profile') || localStorage.getItem('jobportal:user') || '{}';
+				try{
+					const obj = JSON.parse(raw);
+					window.appHelpers && window.appHelpers.downloadJSON(obj, 'profile.json');
+				}catch(e){ window.appHelpers && window.appHelpers.showToast('Nothing to export'); }
+			});
+			btnClear.addEventListener('click', ()=>{
+				if(confirm('Clear all local demo data?')) { localStorage.clear(); refreshUser(); window.appHelpers && window.appHelpers.showToast('Local data cleared'); }
+			});
+
+			document.addEventListener('DOMContentLoaded', refreshUser);
+		})();
+	</script>
+</body>
+</html>

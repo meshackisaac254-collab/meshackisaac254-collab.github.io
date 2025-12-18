@@ -1,114 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MY JOB</title>
-    <link rel="stylesheet" href="styles.css">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Dashboard — Job Portal</title>
+	<link rel="stylesheet" href="assets/styles.css" />
+	<style>
+		/* page-specific tweaks */
+		.dashboard-hero{padding:18px;border-radius:8px;background:linear-gradient(90deg,#ffffff,#fbfdff);margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+		.dashboard-hero h1{margin:0;font-size:1.2rem}
+		.footer{padding:14px;text-align:center;color:var(--muted);font-size:0.9rem}
+		.table-actions a{color:var(--accent);text-decoration:none}
+		.controls{display:flex;gap:8px;align-items:center}
+		.controls .btn{padding:8px 10px;border-radius:8px}
+		@media(max-width:880px){ .dashboard-hero{flex-direction:column;align-items:flex-start;gap:10px} }
+	</style>
 </head>
 <body>
-    <style>
-        body {
-            background-image: url("dashboardbg.webp");
-            background-position-x: 20pc;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-            border-bottom: #666;
-            border-color: black;
-            text-emphasis-position: center;
-        }
-        body {
-            text-box: calc(economic);
-        }
-        
+	<div class="app" role="application">
+		<aside class="sidebar" aria-label="Main navigation">
+			<div class="brand">Job Portal</div>
+			<nav aria-label="Primary">
+				<ul>
+					<li><a href="pagewelocome.html">Welcome</a></li>
+					<li class="active"><a href="dashboard.html">Overview</a></li>
+					<li><a href="explore.html">Explore Jobs</a></li>
+					<li><a href="video.html">Video</a></li>
+					<li><a href="web.html">Web</a></li>
+					<li><a href="settings.html">Settings</a></li>
+					<li><a href="profile.html">Profile</a></li>
+				</ul>
+			</nav>
+		</aside>
 
-    </style>
-    <dashboard>
-        <h1>Dashboard</h1>
-        <p>Welcome to your dashboard! Here you can manage your job applications, track your</p>
-        
-    </dashboard>
-    <style> 
-        dashboard {
-            background-color: rgba(14, 226, 226, 0.726);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            max-width: 800px;
-            margin: 40px auto;
-        }
-        dashboard h1 {
-            color: #333;
-            text-align: center;
-        }
-        dashboard p {
-            color: #666;
-            font-size: 16px;
-            line-height: 1.5;
-            text-align: flex;
-        }
-    </style>
-    <style>
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #f1f1f1;
-            margin-top: 40px;
-        }
-    </style>
-            
-    <a href="index.html"><<style>
-    h1 {
-        color: #333;
-        text-align: left;
-        display: flex;
-        margin-bottom: 10px;
-        text-align: left;
+		<main class="main" role="main" aria-labelledby="dashTitle">
+			<header class="topbar">
+				<div class="search" aria-hidden="false">
+					<input id="searchInput" placeholder="Search jobs, activity..." aria-label="Search" />
+				</div>
+				<div class="profile" aria-label="User">User</div>
+			</header>
 
+			<section class="content">
+				<div class="dashboard-hero" aria-hidden="false">
+					<h1 id="dashTitle">Your Dashboard</h1>
+					<div class="controls">
+						<a class="btn" href="explore.html" style="background:#10b981;color:#fff;text-decoration:none">Explore Jobs</a>
+						<button id="exportBtn" class="btn" style="background:#8b5cf6;color:#fff">Export Data</button>
+					</div>
+				</div>
 
-    } </style>To Home</a>
-    <br><br>
-    <a href="explore.html"><style>
-        a {
-            color: #333;
-            text-align: left;
-            display: flex;
-            margin-bottom: 10px;
-            text-align: left;
-            display: block;
-            margin-bottom: 10px;
-        }
-        
-    </style>
-        Explore Jobs</a>
-    <br><br>
-    <a href="about.html">About Us</a>
-    <br><br>
-    <a href="signup.html">Sign Up / Login</a>
-    <br><br>
-    <a href="mission.html">Our Mission</a>
-    <br><br>
-    <a href="dashboard.html">Dashboard</a>
-    <br><br>
-    <a href="login.html">Login</a>
-    <a href="video.html">Video</a>
-    <footer><style>
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #f1f1f1;
-            margin-top: 40px;
-        }
-            
-    </style>
-        &copy; 2025 MY JOB. All rights reserved.
-        </footer>
+				<div class="cards" aria-label="Key metrics">
+					<div class="card" role="button" tabindex="0" title="Click to simulate update">
+						<h3 id="metric-users">—</h3>
+						<p>Users</p>
+					</div>
+					<div class="card" role="button" tabindex="0" title="Click to simulate update">
+						<h3 id="metric-sales">—</h3>
+						<p>Applications</p>
+					</div>
+					<div class="card" role="button" tabindex="0" title="Click to simulate update">
+						<h3 id="metric-active">—</h3>
+						<p>Active Jobs</p>
+					</div>
+				</div>
 
+				<div class="panels" aria-label="Dashboard panels">
+					<div class="panel chart-panel" aria-labelledby="trafficTitle">
+						<h4 id="trafficTitle">Weekly Traffic</h4>
+						<canvas id="trafficChart" aria-label="Weekly visitors chart" height="120"></canvas>
+					</div>
 
+					<div class="panel table-panel" aria-labelledby="recentTitle">
+						<div style="display:flex;justify-content:space-between;align-items:center">
+							<h4 id="recentTitle" style="margin:0">Recent Activity</h4>
+							<div class="table-actions small">
+								<a href="index.html">View all</a>
+							</div>
+						</div>
 
+						<table id="ordersTable" style="margin-top:12px">
+							<thead>
+								<tr>
+									<th scope="col">ID</th>
+									<th scope="col">Customer / Job</th>
+									<th scope="col">Status</th>
+									<th scope="col">Amount / Date</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+
+			<footer class="footer" role="contentinfo">
+				&copy; 2025 MY JOB. All rights reserved.
+			</footer>
+		</main>
+	</div>
+
+	<!-- Chart.js CDN -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script src="assets/app.js"></script>
+	<script>
+		// Page-specific behavior: search/filter, export, keyboard accessibility for cards
+		(function(){
+			const search = document.getElementById('searchInput');
+			const tbody = document.querySelector('#ordersTable tbody');
+			const exportBtn = document.getElementById('exportBtn');
+
+			// Filter activity table
+			if(search && tbody){
+				search.addEventListener('input', ()=> {
+					const term = search.value.trim().toLowerCase();
+					Array.from(tbody.rows).forEach(row=>{
+						row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+					});
+				});
+			}
+
+			// Export sample/demo data using helper if available
+			exportBtn.addEventListener('click', ()=> {
+				const data = window._sampleData || {};
+				if(window.appHelpers && window.appHelpers.downloadJSON) {
+					window.appHelpers.downloadJSON(data, 'dashboard-data.json');
+					window.appHelpers.showToast && window.appHelpers.showToast('Export started');
+				} else {
+					const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+					const url = URL.createObjectURL(blob);
+					const a = document.createElement('a'); a.href = url; a.download = 'dashboard-data.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+				}
+			});
+
+			// Improve keyboard interaction on metric cards (simulate update)
+			document.querySelectorAll('.card[role="button"]').forEach(el=>{
+				el.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') el.click(); });
+				el.addEventListener('click', ()=> {
+					// trigger demo update via sample data if available
+					if(window._sampleData){
+						window._sampleData.users += Math.floor(Math.random()*20);
+						window._sampleData.weekly.values = window._sampleData.weekly.values.map(v => v + Math.floor((Math.random()-0.5)*30));
+						// refresh UI (app.js initialized components will pick up changes if re-run)
+						// Safe calls to update DOM directly:
+						const usersEl = document.getElementById('metric-users');
+						if(usersEl) usersEl.textContent = (window._sampleData.users).toLocaleString();
+						// re-render chart if Chart.js instance exists
+						const canvas = document.getElementById('trafficChart');
+						if(canvas && canvas._chartInstance && typeof canvas._chartInstance.update === 'function') {
+							canvas._chartInstance.data.datasets[0].data = window._sampleData.weekly.values;
+							canvas._chartInstance.update();
+						}
+						window.appHelpers && window.appHelpers.showToast && window.appHelpers.showToast('Metrics updated (demo)');
+					}
+				});
+			});
+		})();
+	</script>
 </body>
 </html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Profile — Job Portal</title>
+<link rel="stylesheet" href="assets/styles.css" />
+<style>
+/* ...small page-specific styles... */
+.container{max-width:900px;margin:28px auto;padding:18px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.profile-wrap{display:grid;grid-template-columns:200px 1fr;gap:18px}
+.card{background:#fff;padding:14px;border-radius:8px;border:1px solid #eef2f7}
+.avatar{width:140px;height:140px;border-radius:8px;overflow:hidden;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:28px;color:#64748b}
+.file-input{display:none}
+.btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+.small{font-size:0.9rem;color:#6b7280}
+.controls{display:flex;gap:8px;margin-top:10px}
+@media(max-width:720px){ .profile-wrap{grid-template-columns:1fr} .avatar{margin:0 auto} }
+</style>
+</head>
+<body>
+<div class="container" role="main" aria-labelledby="profileTitle">
+	<div class="header">
+		<h1 id="profileTitle">Your Profile</h1>
+		<nav aria-label="page links">
+			<a href="pagewelocome.html" class="small" style="margin-right:12px">Home</a>
+			<a href="index.html" class="small" style="margin-right:12px">Dashboard</a>
+			<a href="settings.html" class="small">Settings</a>
+		</nav>
+	</div>
+
+	<section class="profile-wrap">
+		<div class="card" aria-label="Avatar and actions">
+			<div id="avatarPreview" class="avatar" aria-hidden="false">JD</div>
+
+			<div class="controls" style="margin-top:12px">
+				<label class="btn" for="avatarInput">Upload Avatar</label>
+				<input id="avatarInput" class="file-input" type="file" accept="image/*" />
+				<button id="removeAvatar" class="btn" style="background:#ef4444">Remove</button>
+			</div>
+
+			<hr style="margin:12px 0;border:none;border-top:1px solid #eef2f7">
+
+			<div>
+				<div class="small">Resume</div>
+				<div id="resumeInfo" class="small" style="margin-top:6px;color:#0f172a"></div>
+				<div class="controls" style="margin-top:8px">
+					<label class="btn" for="resumeInput">Upload Resume</label>
+					<input id="resumeInput" class="file-input" type="file" accept=".pdf,.doc,.docx,text/plain" />
+					<a id="downloadResume" class="btn" href="#" download style="background:#10b981;display:none">Download</a>
+				</div>
+				<div class="small" style="margin-top:8px;color:#6b7280">Resume files larger than 500KB will not be stored for this demo; only filename will be kept.</div>
+			</div>
+		</div>
+
+		<form id="profileForm" class="card" novalidate aria-label="Profile form">
+			<label for="name">Full name</label>
+			<input id="name" name="name" type="text" class="input" placeholder="Jane Doe" style="width:100%;padding:8px;margin-top:6px;border-radius:6px;border:1px solid #e6eef6" />
+
+			<label for="email" style="margin-top:10px;display:block">Email</label>
+			<input id="email" name="email" type="email" class="input" placeholder="you@example.com" style="width:100%;padding:8px;margin-top:6px;border-radius:6px;border:1px solid #e6eef6" />
+
+			<div class="controls" style="margin-top:14px">
+				<button type="submit" class="btn">Save Profile</button>
+				<button type="button" id="cancelBtn" class="btn" style="background:#6b7280">Cancel</button>
+			</div>
+
+			<div id="status" class="small" style="margin-top:10px;display:none;color:green">Profile saved</div>
+		</form>
+	</section>
+
+	<div style="margin-top:18px;text-align:right">
+		<a href="index.html" class="small">Back to Dashboard</a>
+	</div>
+</div>
+
+<script>
+(function(){
+	const key = 'jobportal:profile';
+	const avatarInput = document.getElementById('avatarInput');
+	const resumeInput = document.getElementById('resumeInput');
+	const avatarPreview = document.getElementById('avatarPreview');
+	const resumeInfo = document.getElementById('resumeInfo');
+	const downloadResume = document.getElementById('downloadResume');
+	const removeAvatar = document.getElementById('removeAvatar');
+	const form = document.getElementById('profileForm');
+	const nameInput = document.getElementById('name');
+	const emailInput = document.getElementById('email');
+	const status = document.getElementById('status');
+	const cancelBtn = document.getElementById('cancelBtn');
+
+	const MAX_STORE_BYTES = 500 * 1024; // 500KB
+
+	function renderInitials(name){
+		if(!name) return 'U';
+		const parts = name.trim().split(/\s+/);
+		return (parts[0][0] || '').toUpperCase() + (parts[1] ? (parts[1][0]||'').toUpperCase() : '');
+	}
+
+	function load(){
+		try{
+			const raw = localStorage.getItem(key);
+			if(!raw) return;
+			const data = JSON.parse(raw);
+			nameInput.value = data.name || '';
+			emailInput.value = data.email || '';
+			// avatar
+			if (data.avatarDataUrl){
+				avatarPreview.style.backgroundImage = 'url(' + data.avatarDataUrl + ')';
+				avatarPreview.textContent = '';
+				avatarPreview.style.backgroundSize = 'cover';
+				avatarPreview.style.backgroundPosition = 'center';
+			} else {
+				avatarPreview.style.backgroundImage = '';
+				avatarPreview.textContent = renderInitials(data.name) || 'U';
+			}
+			// resume
+			if (data.resumeName){
+				resumeInfo.textContent = data.resumeName + (data.resumeStored ? ' (stored)' : ' (not stored)');
+				if (data.resumeDataUrl){
+					downloadResume.href = data.resumeDataUrl;
+					downloadResume.download = data.resumeName;
+					downloadResume.style.display = '';
+				} else {
+					downloadResume.style.display = 'none';
+				}
+			} else {
+				resumeInfo.textContent = 'No resume uploaded';
+				downloadResume.style.display = 'none';
+			}
+		}catch(e){ console.warn('Failed to load profile', e); }
+	}
+
+	function save(data){
+		localStorage.setItem(key, JSON.stringify(data));
+		status.style.display = 'block';
+		setTimeout(()=> status.style.display = 'none', 1400);
+	}
+
+	avatarInput.addEventListener('change', (e)=>{
+		const f = e.target.files && e.target.files[0];
+		if(!f) return;
+		const reader = new FileReader();
+		reader.onload = function(){ 
+			const dataUrl = reader.result;
+			// preview
+			avatarPreview.style.backgroundImage = 'url(' + dataUrl + ')';
+			avatarPreview.textContent = '';
+			avatarPreview.style.backgroundSize = 'cover';
+			avatarPreview.style.backgroundPosition = 'center';
+			// update storage (merge)
+			const raw = localStorage.getItem(key);
+			const profile = raw ? JSON.parse(raw) : {};
+			profile.avatarDataUrl = dataUrl;
+			save(profile);
+		};
+		reader.readAsDataURL(f);
+	});
+
+	removeAvatar.addEventListener('click', ()=>{
+		const raw = localStorage.getItem(key);
+		const profile = raw ? JSON.parse(raw) : {};
+		delete profile.avatarDataUrl;
+		save(profile);
+		avatarPreview.style.backgroundImage = '';
+		avatarPreview.textContent = renderInitials(nameInput.value) || 'U';
+	});
+
+	resumeInput.addEventListener('change', (e)=>{
+		const f = e.target.files && e.target.files[0];
+		if(!f) return;
+		const reader = new FileReader();
+		reader.onload = function(){
+			const dataUrl = reader.result;
+			const raw = localStorage.getItem(key);
+			const profile = raw ? JSON.parse(raw) : {};
+			profile.resumeName = f.name;
+			// store only if small enough
+			if (dataUrl.length <= MAX_STORE_BYTES * 1.37) { // base64 overhead approx 1.37
+				profile.resumeDataUrl = dataUrl;
+				profile.resumeStored = true;
+				downloadResume.href = dataUrl;
+				downloadResume.download = f.name;
+				downloadResume.style.display = '';
+			} else {
+				// too large -> do not store data url
+				delete profile.resumeDataUrl;
+				profile.resumeStored = false;
+				downloadResume.style.display = 'none';
+				alert('Resume is larger than 500KB; only filename will be saved for this demo.');
+			}
+			resumeInfo.textContent = profile.resumeName + (profile.resumeStored ? ' (stored)' : ' (not stored)');
+			save(profile);
+		};
+		reader.readAsDataURL(f);
+	});
+
+	form.addEventListener('submit', function(ev){
+		ev.preventDefault();
+		const name = nameInput.value.trim();
+		const email = emailInput.value.trim();
+		if(!name){ alert('Please enter your name'); nameInput.focus(); return; }
+		const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+		if(email && !emailPattern.test(email)){ alert('Please enter a valid email'); emailInput.focus(); return; }
+
+		const raw = localStorage.getItem(key);
+		const profile = raw ? JSON.parse(raw) : {};
+		profile.name = name;
+		profile.email = email;
+		// if avatar not set ensure initials update
+		if(!profile.avatarDataUrl){
+			avatarPreview.textContent = renderInitials(name);
+		}
+		save(profile);
+	});
+
+	cancelBtn.addEventListener('click', ()=>{
+		load();
+	});
+
+	// initial
+	load();
+})();
+</script>
+</body>
+</html>
